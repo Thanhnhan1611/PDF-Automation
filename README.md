@@ -1,6 +1,5 @@
 # PDF-Automation — Salary Slip Generator
 
-**Phiên bản:** 1.4.0  
 **Công nghệ:** Python, pandas, openpyxl, ReportLab, FastAPI, SQLite, pytest.
 
 Ứng dụng đọc bảng lương Excel, kiểm tra dữ liệu, tính lương theo một phiên bản chính sách đã chọn và tạo PDF riêng cho mỗi nhân viên. Có thể chạy bằng CLI hoặc giao diện Web. Web hiện có đăng nhập, phân quyền, CSRF protection, quản lý tài khoản, lịch sử và nhật ký bảo mật.
