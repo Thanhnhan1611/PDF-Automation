@@ -215,8 +215,7 @@ python maintenance.py --retention-days 30 --apply
 
 Metadata lịch sử SQLite vẫn được giữ. Nên sao lưu trước khi chạy lệnh xóa.
 
-<<<<<<< HEAD
-=======
+
 ## 10. Những giới hạn còn lại
 
 - Chưa xác minh pháp lý các mức thuế, giảm trừ và bảo hiểm; chính sách minh họa không dùng cho payroll thật.
