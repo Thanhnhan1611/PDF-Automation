@@ -189,11 +189,3 @@ python maintenance.py --retention-days 30 --apply
 
 Metadata lịch sử SQLite vẫn được giữ. Nên sao lưu trước khi chạy lệnh xóa.
 
-## 10. Những giới hạn còn lại
-
-- Chưa xác minh pháp lý các mức thuế, giảm trừ và bảo hiểm; chính sách minh họa không dùng cho payroll thật.
-- Chưa mã hóa file Excel/PDF/database tại ổ đĩa; cần bảo vệ bằng quyền hệ điều hành và encryption-at-rest nếu có yêu cầu.
-- Chưa có MFA, email reset password, đăng nhập SSO hoặc khôi phục tài khoản tự phục vụ.
-- Rate limit login hiện khóa theo username trong tiến trình xác thực SQLite; chưa có giới hạn theo IP/reverse proxy.
-- Chưa thực hiện kiểm thử tải, pentest, triển khai HTTPS/reverse proxy thực tế, backup/restore diễn tập hoặc xác nhận vận hành production.
-- Chưa kiểm thử trực tiếp trên Windows trong lần đóng gói này; cần chạy các lệnh cài đặt/test trên máy đích trước khi trình diễn.
