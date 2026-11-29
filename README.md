@@ -87,8 +87,7 @@ Mở <http://127.0.0.1:8000/login>. Đăng nhập bằng tài khoản Admin đã
 | Accountant | Xem lịch sử và tải PDF/ZIP; không tạo batch |
 | Employee | Chỉ xem phiếu lương gắn với mã nhân viên của chính tài khoản; không xem lịch sử chung |
 
-Tài khoản Employee bắt buộc gắn với `employee_id` khớp chính xác mã nhân viên trong Excel và tên PDF. Một mã nhân viên chỉ được gắn với một tài khoản Employee. Ví dụ mã `E001` sẽ được phép truy cập `E001.pdf` hoặc `E001
- (Web).pdf`.
+Tài khoản Employee bắt buộc gắn với `employee_id` khớp chính xác mã nhân viên trong Excel và tên PDF. Một mã nhân viên chỉ được gắn với một tài khoản Employee. Ví dụ mã `E001` sẽ được phép truy cập `E001.pdf` hoặc `E001 (Web).pdf`.
 
 ### Bảo vệ Web đã triển khai
 
