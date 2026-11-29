@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch sử xử lý | PDF-Automation</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="PDF-Automation trang chủ"><span class="brand-mark">PDF</span><span>PDF-Automation</span></a>
+      <nav class="top-nav"><a href="/">Tạo phiếu lương</a><a class="active" href="/history">Lịch sử</a>
+        {% if current_user and current_user.role == 'admin' %}<a href="/admin/users">Tài khoản</a><a href="/admin/policies">Chính sách</a>{% endif %}
+        {% if current_user %}<span class="user-chip">{{ current_user.username }} · {{ current_user.role }}</span><form class="logout-form" action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Đăng xuất</button></form>{% endif %}</nav>
+    </header>
+    <section class="hero compact-hero">
+      <p class="eyebrow">PAYROLL ACTIVITY · LOCAL HISTORY</p>
+      <h1>Lịch sử <span>xử lý.</span></h1>
+      <p class="hero-copy">Lưu lịch sử xử lý từ cả Web và CMD trên máy này. Hiển thị tối đa 100 lần gần nhất.</p>
+    </section>
+    <section class="history-card">
+      {% if jobs %}
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead><tr><th>Thời gian</th><th>File Excel</th><th>Kỳ lương</th><th>Nhân viên</th><th>PDF</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td class="time-cell">{{ job.created_at }}</td>
+            <td class="filename-cell">{{ job.source_filename }}</td>
+            <td>{{ job.pay_month }}</td>
+            <td>{{ job.employee_count }}</td>
+            <td>{{ job.pdf_count }}</td>
+            <td><span class="status-badge status-{{ job.status }}">{% if job.status == 'success' %}Thành công{% elif job.status == 'failed' %}Thất bại{% else %}Đang chạy{% endif %}</span></td>
+            <td><a class="detail-link" href="/history/{{ job.job_id }}">Chi tiết →</a></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><span class="empty-icon">↺</span><h2>Chưa có lịch sử xử lý</h2><p>Sau khi xử lý bằng Web hoặc CMD, lần chạy sẽ xuất hiện ở đây.</p><a class="primary-button empty-action" href="/">Tạo phiếu lương đầu tiên <span>→</span></a></div>
+      {% endif %}
+    </section>
+    <footer><span>PDF-Automation</span><span>Lịch sử được lưu cục bộ bằng SQLite</span></footer>
+  </main>
+</body>
+</html>

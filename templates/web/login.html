@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập | PDF-Automation</title><link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}"></head>
+<body><main class="page-shell"><header class="topbar"><a class="brand" href="/login"><span class="brand-mark">PDF</span><span>PDF-Automation</span></a></header>
+<section class="hero compact-hero"><p class="eyebrow">SECURE PAYROLL WORKSPACE</p><h1>Đăng nhập <span>hệ thống.</span></h1><p class="hero-copy">Sử dụng tài khoản được quản trị viên cấp. Phiên đăng nhập tự hết hạn sau 8 giờ.</p></section>
+{% if error %}<section class="notice error"><span class="notice-icon">!</span><div><strong>Không thể đăng nhập</strong><p>{{ error }}</p></div></section>{% endif %}
+<section class="workspace-card auth-card"><form method="post" action="/login" class="upload-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label class="field-label" for="username">Tên đăng nhập</label><input class="month-input" id="username" name="username" autocomplete="username" required>
+<label class="field-label" for="password">Mật khẩu</label><input class="month-input" id="password" name="password" type="password" autocomplete="current-password" required>
+<button class="primary-button submit-button" type="submit">Đăng nhập <span>→</span></button></form></section>
+<footer><span>PDF-Automation</span><span>Phiên làm việc được bảo vệ bằng session cookie</span></footer></main></body></html>

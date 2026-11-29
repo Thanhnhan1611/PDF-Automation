@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF-Automation | Tạo phiếu lương</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="PDF-Automation trang chủ">
+        <span class="brand-mark">PDF</span>
+        <span>PDF-Automation</span>
+      </a>
+      <nav class="top-nav"><a class="active" href="/">Tạo phiếu lương</a><a href="/history">Lịch sử</a>
+        {% if current_user and current_user.role == 'admin' %}<a href="/admin/users">Tài khoản</a><a href="/admin/policies">Chính sách</a>{% endif %}
+        {% if current_user %}<span class="user-chip">{{ current_user.username }} · {{ current_user.role }}</span><form class="logout-form" action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Đăng xuất</button></form>{% endif %}</nav>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">PAYROLL DOCUMENTS · AUTOMATION</p>
+      <h1>Tạo phiếu lương.<br><span>Nhanh chóng và nhất quán.</span></h1>
+      <p class="hero-copy">Tải bảng tính Excel, chọn kỳ lương và tạo một file PDF riêng cho mỗi nhân viên.</p>
+    </section>
+
+    {% if error %}
+    <section class="notice error" role="alert">
+      <span class="notice-icon">!</span>
+      <div><strong>Chưa thể tạo phiếu lương</strong><p>{{ error }}</p></div>
+    </section>
+    {% endif %}
+
+    {% if result %}
+    <section class="notice success" role="status">
+      <span class="notice-icon">✓</span>
+      <div class="result-content">
+        <strong>Đã tạo PDF thành công</strong>
+        <p>{{ result.count }} phiếu lương đã được tạo cho kỳ {{ pay_month }}.</p>
+        <p class="policy-note">Chính sách áp dụng: {{ result.policy_name }} · phiên bản {{ result.policy_version }} · trạng thái {{ result.policy_status }}. {% if result.policy_status == 'illustrative' %}Đây là bộ tham số minh họa, chưa xác minh pháp lý.{% endif %}</p>
+        <div class="file-list">
+          {% for filename in result.files %}
+          <a class="file-row" href="/download/{{ result.job_id }}/{{ filename }}">
+            <span class="pdf-icon">PDF</span><span class="file-name">{{ filename }}</span><span class="file-action">Tải PDF ↗</span>
+          </a>
+          {% endfor %}
+        </div>
+        <a class="primary-button download-all" href="{{ result.zip_url }}">Tải tất cả PDF (.zip) <span>↓</span></a>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="workspace-card">
+      <div class="section-heading">
+        <div class="step-number">01</div>
+        <div><h2>Thông tin xử lý</h2><p>Chỉ chấp nhận file Excel .xlsx, tối đa 10 MB.</p></div>
+      </div>
+      <form action="/generate" method="post" enctype="multipart/form-data" class="upload-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="field-label" for="workbook">Bảng dữ liệu nhân viên</label>
+        <label class="dropzone" for="workbook" id="dropzone">
+          <input type="file" id="workbook" name="workbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong id="file-title">Chọn file Excel để tải lên</strong>
+          <span id="file-subtitle">Nhấn để duyệt file trên máy tính của bạn</span>
+          <span class="file-type">XLSX · MAX 10 MB</span>
+        </label>
+
+        <label class="field-label month-label" for="pay_month">Kỳ lương</label>
+        <input class="month-input" type="month" id="pay_month" name="pay_month" value="{{ pay_month }}" required>
+
+        <div class="privacy-note"><span aria-hidden="true">▣</span><p><strong>Quyền riêng tư</strong><br>File được xử lý trên máy chủ bạn đang chạy. Không tải dữ liệu bảng lương thật lên dịch vụ công khai.</p></div>
+        <button class="primary-button submit-button" type="submit"><span>Tạo phiếu lương PDF</span><span class="button-arrow">→</span></button>
+      </form>
+    </section>
+
+    <section class="process-grid" aria-label="Quy trình">
+      <article><span>01</span><h3>Đọc Excel</h3><p>Kiểm tra cấu trúc và dữ liệu đầu vào.</p></article>
+      <article><span>02</span><h3>Tính lương</h3><p>Dùng quy tắc tính lương hiện có của dự án.</p></article>
+      <article><span>03</span><h3>Xuất PDF</h3><p>Mỗi nhân viên có một phiếu lương riêng.</p></article>
+    </section>
+
+    <footer><span>PDF-Automation</span><span>Local use · v1.4.0</span></footer>
+  </main>
+  <script>
+    const input = document.getElementById('workbook');
+    const title = document.getElementById('file-title');
+    const subtitle = document.getElementById('file-subtitle');
+    const dropzone = document.getElementById('dropzone');
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      title.textContent = file.name;
+      subtitle.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB · Sẵn sàng xử lý`;
+      dropzone.classList.add('has-file');
+    });
+  </script>
+</body>
+</html>

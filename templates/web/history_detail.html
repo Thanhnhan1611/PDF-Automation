@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết lịch sử | PDF-Automation</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="PDF-Automation trang chủ"><span class="brand-mark">PDF</span><span>PDF-Automation</span></a>
+      <nav class="top-nav"><a href="/">Tạo phiếu lương</a><a class="active" href="/history">Lịch sử</a>
+        {% if current_user and current_user.role == 'admin' %}<a href="/admin/users">Tài khoản</a><a href="/admin/policies">Chính sách</a>{% endif %}
+        {% if current_user %}<span class="user-chip">{{ current_user.username }} · {{ current_user.role }}</span><form class="logout-form" action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Đăng xuất</button></form>{% endif %}</nav>
+    </header>
+    <section class="hero compact-hero">
+      <p class="eyebrow">JOB DETAILS · {{ job.job_id[:8] }}</p>
+      <h1>Chi tiết <span>xử lý.</span></h1>
+      <p class="hero-copy"><a href="/history" class="back-link">← Quay lại lịch sử</a></p>
+    </section>
+    <section class="history-card detail-card">
+      <div class="detail-title-row"><div><p class="detail-label">FILE EXCEL</p><h2 class="detail-filename">{{ job.source_filename }}</h2></div><span class="status-badge status-{{ job.status }}">{% if job.status == 'success' %}Thành công{% elif job.status == 'failed' %}Thất bại{% else %}Đang chạy{% endif %}</span></div>
+      <div class="stats-grid">
+        <div class="stat-box"><span>Kỳ lương</span><strong>{{ job.pay_month }}</strong></div>
+        <div class="stat-box"><span>Số nhân viên</span><strong>{{ job.employee_count }}</strong></div>
+        <div class="stat-box"><span>PDF tạo được</span><strong>{{ job.pdf_count }}</strong></div>
+      </div>
+      <dl class="metadata-list"><div><dt>Bắt đầu</dt><dd>{{ job.created_at }}</dd></div><div><dt>Kết thúc</dt><dd>{{ job.finished_at or 'Chưa hoàn tất' }}</dd></div><div><dt>Mã xử lý</dt><dd class="mono">{{ job.job_id }}</dd></div><div><dt>Người chạy</dt><dd>{{ job.created_by or 'Không ghi nhận' }}</dd></div></dl>
+      {% if job.policy_snapshot %}<div class="policy-note"><strong>Chính sách áp dụng:</strong> {{ job.policy_snapshot.name }} · phiên bản {{ job.policy_snapshot.version }} · {{ job.policy_snapshot.status }}.<br><span>{{ job.policy_snapshot.source_notes }}</span></div>{% endif %}
+      {% if job.error_message %}<div class="notice error detail-error"><span class="notice-icon">!</span><div><strong>Lỗi xử lý</strong><p>{{ job.error_message }}</p></div></div>{% endif %}
+      {% if job.status == 'success' %}
+        {% if job.files_available %}
+        <div class="detail-downloads"><h3>Tệp đã tạo</h3><a class="primary-button" href="/download/{{ job.job_id }}">Tải tất cả PDF (.zip) <span>↓</span></a>
+          <div class="file-list">{% for filename in job.pdf_filenames %}<a class="file-row" href="/download/{{ job.job_id }}/{{ filename }}"><span class="pdf-icon">PDF</span><span class="file-name">{{ filename }}</span><span class="file-action">Tải PDF ↗</span></a>{% endfor %}</div>
+        </div>
+        {% else %}<p class="retention-note">Lịch sử vẫn được lưu, nhưng thư mục PDF không còn trên máy nên không thể tải lại tệp.</p>{% endif %}
+      {% endif %}
+    </section>
+    <section class="history-card events-card"><div class="section-heading"><div class="step-number">02</div><div><h2>Nhật ký hoạt động</h2><p>Các sự kiện của lần xử lý này.</p></div></div>
+      {% if job.events %}<ol class="event-list">{% for event in job.events %}<li><span class="event-dot"></span><div class="event-body"><div class="event-heading"><strong>{% if event.event_type == 'processing_started' %}Bắt đầu xử lý{% elif event.event_type == 'processing_succeeded' %}Xử lý thành công{% elif event.event_type == 'processing_failed' %}Xử lý thất bại{% elif event.event_type == 'download_zip' %}Tải ZIP{% elif event.event_type == 'download_pdf' %}Tải PDF{% else %}{{ event.event_type }}{% endif %}</strong><time>{{ event.occurred_at }}</time></div>{% if event.detail %}<p>{{ event.detail }}</p>{% endif %}</div></li>{% endfor %}</ol>{% else %}<p class="retention-note">Chưa có sự kiện nào được ghi nhận.</p>{% endif %}
+    </section>
+    <footer><span>PDF-Automation</span><span>Lịch sử được lưu cục bộ bằng SQLite</span></footer>
+  </main>
+</body>
+</html>
